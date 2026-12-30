@@ -15,7 +15,7 @@ nav{display:flex;gap:4px;overflow-x:auto;margin:0 0 16px;border-bottom:1px solid
 .gh{display:flex;align-items:center;gap:10px;margin:14px 0 8px}.gh h3{margin:0}.gh button{padding:2px 10px;font-size:12px}button:disabled{opacity:.4;cursor:default}.ri{cursor:grab}.ri.to{border-color:var(--ac);box-shadow:-3px 0 0 var(--ac)}#lpt.chips{max-height:210px;overflow:auto}.no{display:inline-block;min-width:18px;padding:0 5px;margin-right:6px;border-radius:9px;background:var(--ac);color:#201203;font-size:12px;font-weight:600;line-height:18px;text-align:center}#lpick{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:5px 12px;font-size:14px}.fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fx button{text-align:left;padding:9px 12px;line-height:1.35}.fx small{display:block;color:var(--mu);font-size:12px}
 .row{display:grid;grid-template-columns:112px minmax(0,1fr) 62px;gap:12px;align-items:center;margin:0 0 10px}.row output{text-align:right;color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums}.row select{grid-column:2/4}
 .sw{display:flex;gap:12px;align-items:center;margin:0 0 10px;cursor:pointer}.sw small{display:block;color:var(--mu);font-size:13px}.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.warn{color:#ffc58a;font-size:14px;margin:0}.note{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#3a2b1d;border:1px solid #6d4b2b;border-radius:8px;padding:10px 14px;margin:0 0 16px}.note span{flex:1 1 260px}#fw .fwt{flex:1 1 320px}#fw p{margin:2px 0 0;font-size:14px}#fw .fws{flex:1 1 100%;border-top:1px solid #6d4b2b;padding-top:10px}#fw ol{margin:8px 0;padding-left:22px;font-size:14px}#fw li{margin:0 0 5px}#fwb{padding:4px 12px;font-size:13px}.mu{color:var(--mu);font-size:13px;margin:0}.dot{width:9px;height:9px;border-radius:50%;background:var(--bad);display:inline-block;margin-right:7px}.dot.on{background:var(--ok)}
+.warn{color:#ffc58a;font-size:14px;margin:0}.note{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#3a2b1d;border:1px solid #6d4b2b;border-radius:8px;padding:10px 14px;margin:0 0 16px}.note span{flex:1 1 260px}#fw .fwt{flex:1 1 320px}#fw p{margin:2px 0 0;font-size:14px}#fw .fws{flex:1 1 100%;border-top:1px solid #6d4b2b;padding-top:10px}#fw ol{margin:8px 0;padding-left:22px;font-size:14px}#fw li{margin:0 0 5px}#fw a,#fw .lk{color:#ffc58a;text-decoration:underline;text-underline-offset:3px}#fw .lk{background:none;border:0;padding:0;font:inherit}#fw a:hover,#fw .lk:hover{color:#fff}#fwb{padding:4px 12px;font-size:13px}.mu{color:var(--mu);font-size:13px;margin:0}.dot{width:9px;height:9px;border-radius:50%;background:var(--bad);display:inline-block;margin-right:7px}.dot.on{background:var(--ok)}
 #msg{min-height:0}#msg:not(:empty){background:#3a2b1d;border:1px solid #6d4b2b;border-radius:8px;padding:10px 14px;margin:0 0 16px}
 canvas{width:100%;display:block;border-radius:10px}.hue{background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red);height:8px;border-radius:4px;appearance:none}.hue::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #222}
 #kb2,#kb3{position:relative;width:100%;aspect-ratio:15/5;container-type:inline-size}#kb2 button,#kb3 button{position:absolute;padding:0;font-size:clamp(8px,1.45cqw,14px);line-height:1.15;border-radius:6px;overflow:hidden;white-space:pre-line}#kb2 button.tr{color:#6d747e}#kb3 button{cursor:default}#kb3 .hit{background:#24402f;border-color:#3f7a56}#kb3 .down{background:var(--ok);border-color:var(--ok);color:#0d2116}textarea{display:block;width:100%;min-height:150px;resize:vertical;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;color:inherit;background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}.em{color:var(--mu)}
@@ -203,26 +203,29 @@ $('kload').onclick=()=>$('kfile').click();$('kfile').onchange=async e=>{const f=
 bind(35,()=>drawKeys());drawPick();$('dualp').hidden=!F.dual;$('kbn').textContent='包含四層鍵位'+(F.dual?'和雙功能鍵':BD.lay?'和配列':'')+'。巨集內容預設不存。';
 if(BD.lay){$('layoutp').hidden=false;for(const g of BD.lay.groups)$('layopt').append(layRow[g.id]=Sel(g.n,g.o.map((o,i)=>[o[0],i]),i=>setLay(layNum({...layPick(layV),[g.id]:i}))));showLay(layV);drawKeys()}
 /* ---------- firmware check ---------- */
-/* Only file names and steps here. The files hold macro text, never link or embed them.
-   To announce a new version: raise `new` and `v`, change `file`/`at`, add a line to `log`. */
+/* The firmware files hold macro text: never embed them or put them on GitHub. The Drive links open for the owner only;
+   check that the file is still private before adding one. Texts take [label](https://...) and [label](#tab).
+   To announce a new version: raise `new` and `v`, change `file`/`url`/`at`/`dir`, add a line to `log`. */
 const FW={
- carina:{new:21,v:'v1.11',none:'v1.4 以前的燈光版、最早的 VIA 版，或別的韌體',file:'carina_v1.11.zip',at:'Claude 專案檔案庫的 carina/v1.11',
+ carina:{new:21,v:'v1.11',none:'v1.4 以前的燈光版、最早的 VIA 版，或別的韌體',file:'carina_v1.11.zip',url:'https://drive.google.com/file/d/1Tov0rNycmvoik9z44d8V8UFbB8UmDz_K/view',at:'Carina',dir:'https://drive.google.com/drive/folders/1pMjGUunJfWe-9bVT9KkmdisI5GY_uBhe',
   log:[[21,'時鐘、星空閃爍等燈效裡沒亮的鍵完全不亮'],[20,'七種小遊戲'],[19,'可以排序的燈效切換清單'],[16,'全部的音樂效果']],
-  how:['用 Windows 電腦，旁邊另外準備一把可以打字的鍵盤。','把 zip 解壓縮到電腦裡原本的 carina 資料夾，因為刷入要用到那裡的 mdloader.exe 和 backup.bin。','點兩下「刷入燈光版v1.11.bat」，按 Y。','看到 Scanning 後，60 秒內用迴紋針輕戳一下鍵盤底部的 Reset 孔，燈熄滅就是進入刷機模式。','等到出現 Success 才能拔線，然後重新插上，再按「連接鍵盤」。'],
-  tip:'如果還原的是舊的鍵位檔，Fn 加空白鍵可能會變回「清除所有設定」，請到「改鍵」的 Fn 層把空白鍵改成「▽ 沿用下層」。'},
- bm60:{new:16,v:'v1.8',same:'v1.6～v1.8',none:'v1.2 以前的版本，或別的韌體',file:'bm60_v1.8.hex',at:'Google 雲端「鍵盤設定類」的 BM60',
+  how:['用 Windows 電腦，旁邊另外準備一把可以打字的鍵盤。','下載上面的 zip，解壓縮到電腦裡原本的 carina 資料夾。刷入要用到那裡的 mdloader.exe 和 backup.bin，缺少的話，到 [mdloader 1.0.7](https://github.com/Massdrop/mdloader/releases/tag/1.0.7) 下載 Windows 版、解壓縮，把程式改名成 mdloader.exe，[backup.bin](https://drive.google.com/file/d/1iJPo8aAZ65cyYdO_T8_3rtU0t8E9y93F/view) 在雲端。','點兩下「刷入燈光版v1.11.bat」，按 Y。','看到 Scanning 後，60 秒內用迴紋針輕戳一下鍵盤底部的 Reset 孔，燈熄滅就是進入刷機模式。','等到出現 Success 才能拔線，然後重新插上，再按「連接鍵盤」。'],
+  tip:'如果還原的是舊的鍵位檔，Fn 加空白鍵可能會變回「清除所有設定」，請到 [改鍵](#keys) 頁的 Fn 層把空白鍵改成「▽ 沿用下層」。'},
+ bm60:{new:16,v:'v1.8',same:'v1.6～v1.8',none:'v1.2 以前的版本，或別的韌體',file:'bm60_v1.8.hex',url:'https://drive.google.com/file/d/1B3XXnr4hwEj6RsLsG-NbwwHmVLGnWrbA/view',at:'BM60',dir:'https://drive.google.com/drive/folders/151hhdJWzLNrvB-i8A35tovdPkyrhL5Bx',
   log:[[16,'補回全部的鍵位功能、加入原廠彩虹，並修正打字熱度、像素碎形和雨滴的殘留光']],
-  how:['旁邊另外準備一把可以打字的鍵盤。','用 Chrome 打開 www.usevia.app，進入「固件更新」頁。','按一下 BM60 背面的重置鈕，在頁面上連接 ATmega32U4。','載入 hex 檔，「整片擦除」保持關閉，然後寫入。','寫入並校驗完成後重新插上，再按「連接鍵盤」。'],
-  tip:'如果刷完燈不亮，到「燈光」頁重新選一種燈效就會恢復。'},
- dz60:{new:16,v:'v1.6',none:'v1.1 以前的版本，或別的韌體',file:'dz60rgb_v1.6.bin',at:'Google 雲端「鍵盤設定類」的 DZ60',
+  how:['旁邊另外準備一把可以打字的鍵盤。','用 Chrome 或 Edge 打開 [VIA](https://www.usevia.app/)，進入「固件更新」頁。','按一下 BM60 背面的重置鈕，在頁面上連接 ATmega32U4。','載入下載好的 hex 檔，「整片擦除」保持關閉，然後寫入。','寫入並校驗完成後重新插上，再按「連接鍵盤」。'],
+  tip:'如果刷完燈不亮，到 [燈光](#light) 頁重新選一種燈效就會恢復。'},
+ dz60:{new:16,v:'v1.6',none:'v1.1 以前的版本，或別的韌體',file:'dz60rgb_v1.6.bin',url:'https://drive.google.com/file/d/1tAaDJit_j1FOYNzcUV7HtkmYPzJcCXlv/view',at:'DZ60',dir:'https://drive.google.com/drive/folders/14zifippkFH5PwjGaqhAU-wl7ZRnJuDA6',
   log:[[16,'番茄鐘，還有按鍵足跡升滿後可以呼吸或七彩變化'],[15,'時鐘、星空閃爍等燈效裡沒亮的鍵完全不亮'],[14,'亮度上限提高到燈光晶片的最高值'],[13,'七種小遊戲'],[12,'全部的燈效和音樂']],
-  how:['旁邊另外準備一把可以打字的鍵盤。','拔掉 DZ60，把背面的開關撥到 BL，再插上。','用 Chrome 打開 webdfu 網頁，Vendor ID 填 0x0483，按 Connect，選 Internal Flash，起始位址是 0x08000000。','選 bin 檔，按 Download，等到完成。','拔掉線，開關撥回 NORMAL，重新插上，再按「連接鍵盤」。'],
+  how:['旁邊另外準備一把可以打字的鍵盤。','拔掉 DZ60，把背面的開關撥到 BL，再插上。','用 Chrome 或 Edge 打開 [webdfu](https://devanlai.github.io/webdfu/dfu-util/)，Vendor ID 填 0x0483，按 Connect，選 Internal Flash，起始位址是 0x08000000。','選下載好的 bin 檔，按 Download，等到完成。','拔掉線，開關撥回 NORMAL，重新插上，再按「連接鍵盤」。'],
   tip:'從 v1.1 以前刷上來，鍵位和巨集會變回內建的，刷完再從備份還原。'},
- f60:{new:11,v:'v1.1',none:'原廠韌體、v1.0，或別的韌體',file:'bioi_f60_v1.1_mouse.hex',at:'Claude 專案檔案庫的 bioi_f60/v1.1',keys:1,
+ f60:{new:11,v:'v1.1',none:'原廠韌體、v1.0，或別的韌體',file:'bioi_f60_v1.1_mouse.hex',url:'https://drive.google.com/file/d/1MoB8OdRGwzhoBNWy_iqPMy_mPQcfK7ND/view',at:'BIOI F60',dir:'https://drive.google.com/drive/folders/1KejYMgUHkjTEOYJG4DEGBssoOBTsejFO',keys:1,
   log:[[11,'滑鼠鍵、M1 和 M2，並可以在這個網頁改鍵']],
-  how:['旁邊另外準備一把可以打字的鍵盤，並在 Mac 裝好 QMK Toolbox。','拔掉 F60，按住最左上角那顆鍵再插上，兩秒後放開。這一步會清掉鍵盤裡的鍵位和巨集。','QMK Toolbox 要出現 Atmel DFU 和 ATmega32U4。出現別的名稱就不要刷。','選 hex 檔，晶片選 ATmega32U4，按 Flash。','完成後重新插上，不要按住任何鍵，再按「連接鍵盤」。'],
+  how:['旁邊另外準備一把可以打字的鍵盤，並在 Mac 裝好 [QMK Toolbox 0.5.0](https://github.com/qmk/qmk_toolbox/releases/download/0.5.0/qmk_toolbox-macOS.app.zip)（點了就會下載）。','拔掉 F60，按住最左上角那顆鍵再插上，兩秒後放開。這一步會清掉鍵盤裡的鍵位和巨集。','QMK Toolbox 要出現 Atmel DFU 和 ATmega32U4。出現別的名稱就不要刷。','選下載好的 hex 檔，晶片選 ATmega32U4，按 Flash。','完成後重新插上，不要按住任何鍵，再按「連接鍵盤」。'],
   tip:'原廠韌體讀不出來，刷了就回不去原廠。原廠韌體時存的 VIA 設定檔不要載入新韌體，因為按鍵編號不同。'}
 }[BD.id];
+/* [label](address) becomes a link, [label](#tab) goes to that page */
+const rich=s=>s.split(/(\[[^\]]+\]\([^)]+\))/).map(x=>{const m=x.match(/^\[([^\]]+)\]\(([^)]+)\)$/);return!m?x:m[2][0]==='#'?el('button',{className:'lk',textContent:'「'+m[1]+'」',onclick:()=>{tab(m[2].slice(1));$('t-'+m[2].slice(1)).scrollIntoView({block:'start'})}}):el('a',{href:m[2],target:'_blank',rel:'noopener noreferrer',textContent:m[1]})});
 let fwo=false,fwh=false;
 /* old | none (answers VIA, but not the version question) | same (several versions share one number) | new (newer than this page) | ok */
 const fwState=()=>{const r=kb.raw_;return!kb.dev||r===undefined?'':!r?'none':r<FW.new?'old':r>FW.new?'new':FW.same?'same':'ok'};
@@ -230,11 +233,11 @@ const fwName=()=>FW.same&&kb.raw_===FW.new?FW.same:'v1.'+(kb.raw_-10);
 function fwDraw(){const s=fwState(),seen=mem.get('fw',''),key=FW.v+':'+(kb.raw_??''),b=$('fwb'),p=$('fw');b.hidden=!s||s==='ok';b.className=s==='old'?'pri':'';b.textContent=s==='old'?'可以更新韌體':s==='none'?'讀不到韌體版本':'韌體版本說明';
  const show=!!s&&s!=='ok'&&(fwo||seen!==key);p.hidden=!show;b.setAttribute('aria-expanded',show);if(!show)return p.replaceChildren();
  const T={old:'這把鍵盤的韌體是 '+fwName()+'，最新是 '+FW.v+'。',none:'這把鍵盤沒有回報韌體版本。',same:'韌體是 v1.6、v1.7 或 v1.8 其中一版，最新是 v1.8。',new:'鍵盤的韌體（'+fwName()+'）比這個網頁記得的 '+FW.v+' 還新。'}[s],
-  N={old:'更新後多了：'+FW.log.filter(x=>x[0]>kb.raw_).map(x=>x[1]).join('；')+'。',none:'可能是'+FW.none+'，網頁分不出是哪一種。最新是 '+FW.v+'。如果確定刷過 '+FW.v+'，先拔掉重插一次再看。',same:'這三版回報同一個編號，網頁分不出來。想確認的話，到「燈光」頁從別的燈效換成「雨滴」：有白光留在鍵盤上很久才消失，就是 v1.7 以前；沒有就是 v1.8。',new:'請重新整理網頁。如果還是這樣，就是網頁還沒更新，新功能可能不會出現。'}[s];
+  N={old:'更新後多了：'+FW.log.filter(x=>x[0]>kb.raw_).map(x=>x[1]).join('；')+'。',none:'可能是'+FW.none+'，網頁分不出是哪一種。最新是 '+FW.v+'。如果確定刷過 '+FW.v+'，先拔掉重插一次再看。',same:'這三版回報同一個編號，網頁分不出來。想確認的話，到 [燈光](#light) 頁從別的燈效換成「雨滴」：有白光留在鍵盤上很久才消失，就是 v1.7 以前；沒有就是 v1.8。',new:'請重新整理網頁。如果還是這樣，就是網頁還沒更新，新功能可能不會出現。'}[s];
  const go=s==='new'?[]:[el('button',{id:'fwhow',className:s==='old'?'pri':'','aria-expanded':fwh,textContent:fwh?'收起步驟':'怎麼更新',onclick:()=>{fwh=!fwh;fwo=true;fwDraw();$('fwhow').focus()}})];
- p.replaceChildren(el('div',{className:'fwt'},el('b',{textContent:T}),el('p',{textContent:N})),...go,el('button',{id:'fwx',textContent:s==='same'?'我刷的是 v1.8':s==='old'?'先不更新':'知道了',onclick:()=>{mem.set('fw',key);fwo=fwh=false;fwDraw();$('fwb').focus()}}));
- if(fwh&&go.length){const li=t=>el('li',{textContent:t}),keep=FW.keys&&s==='none'?'先備份：用 VIA 的 Save + Load 頁按 Save，當作對照用。':'先備份：到「改鍵」頁最下面，勾選「連巨集內容一起存」，再按「存成檔案」。這個檔案會有巨集的明文，請自己收好。';
-  p.append(el('div',{className:'fws'},el('p',{},'檔案：',el('b',{textContent:FW.file}),'，放在 '+FW.at+'。這個網頁不提供下載，因為韌體裡有巨集的內容。'),el('ol',{},li(keep),...FW.how.map(li)),el('p',{textContent:FW.tip+'刷完鍵位或巨集不對時，'+(FW.keys&&s==='none'?'照對照檔在「改鍵」和「巨集」頁重新設定。':'在「改鍵」頁按「從檔案還原」。')})))}}
+ p.replaceChildren(el('div',{className:'fwt'},el('b',{textContent:T}),el('p',{},...rich(N))),...go,el('button',{id:'fwx',textContent:s==='same'?'我刷的是 v1.8':s==='old'?'先不更新':'知道了',onclick:()=>{mem.set('fw',key);fwo=fwh=false;fwDraw();$('fwb').focus()}}));
+ if(fwh&&go.length){const li=t=>el('li',{},...rich(t)),keep=FW.keys&&s==='none'?'先備份：用 [VIA](https://www.usevia.app/) 的 Save + Load 頁按 Save，當作對照用。':'先備份：到 [改鍵](#keys) 頁最下面，勾選「連巨集內容一起存」，再按「存成檔案」。這個檔案會有巨集的明文，可以收在雲端的 ['+FW.at+' 資料夾]('+FW.dir+')，不要公開。';
+  p.append(el('div',{className:'fws'},el('p',{},'下載：',el('b',{},...rich('['+FW.file+']('+FW.url+')')),...rich('，放在雲端的 ['+FW.at+' 資料夾]('+FW.dir+')。韌體裡有巨集的內容，所以雲端連結只有你登入自己的 Google 帳號才打得開。')),el('ol',{},li(keep),...FW.how.map(li)),el('p',{},...rich(FW.tip+'刷完鍵位或巨集不對時，'+(FW.keys&&s==='none'?'照對照檔在 [改鍵](#keys) 和 [巨集](#macro) 頁重新設定。':'在 [改鍵](#keys) 頁按「從檔案還原」。')))))}}
 $('fwb').onclick=()=>{const s=!$('fw').hidden;if(s)mem.set('fw',FW.v+':'+(kb.raw_??''));fwo=!s;fwh=false;fwDraw()};
 
 /* ---------- key codes by name, spelled like VIA ---------- */

@@ -638,7 +638,7 @@ function fwant(i){const q=fN[i],w=q.m===null?[]:[q.m+fsh];if(!fchs()||!q.ch)retu
  const c=q.ch.p.map(p=>48+(p+fsh%12+12)%12).filter(n=>fkey(n)!==undefined),k=c.filter(n=>!mel.has(n));return[...new Set([...w,...(k.length?k:c)])]}
 function fprep(){if(!fon)return;if(fbig()){fbuild();return}fD=null;fS=[];fX=[];const q=fparse(fsong.s);fN=q.n??[];const s=ffit(fN);fsh=s??0;if(s===null)fN=[];fP=fN.flatMap((q,i)=>q.m===null&&!(fchs()&&q.ch)?[]:[i]);fW=fP.map(i=>fwant(i));fK=fW.map(w=>w.map(n=>fkey(n)));ftimes();fat=Math.min(fat,fP.length);fdraw()}
 function fquit(){if(!fdemo)return;const d=fdemo;fdemo=null;fck=null;clearTimeout(d.t);d.v?.off();for(const v of d.c)v.off();if(d.from!==undefined)fat=d.from}
-const fhush=()=>{for(const r of fring)r.v.off();fring=[];fck=null;fgm.clear();fgl.clear()};
+const fhush=()=>{for(const r of fring)r.v.off();fring=[];fck=null;fgm.clear();fgl.clear();fhd=[null,null]};
 function frestart(){fquit();fhush();irip=[];fgot.clear();fat=0;fzero();fdone=false;idirty=true;fkeep();fmark()}
 function fpick(id){fpend=null;fquit();fkeep();fS=[];const L=fsongs();fsong=L.find(q=>q.id===id)??L[0];IS.song=fsong.id;ikeep();fed=null;fshowg=fgrp(fsong);fquit();fhush();irip=[];fgot.clear();fat=0;fzero();fdone=false;fprep();ishow()}
 function fset(v){if(fon===v)return;iquiet();fquit();fhush();fon=v;fed=null;if(v){flibget();if(iDrum())ipick('snd','piano');const w=IS.song;fpick(w);if(w&&w!==fsong.id)fpend=w}ilv.fill(0);ikeys();ishow();iframe(true)}
@@ -647,39 +647,42 @@ function fset(v){if(fon===v)return;iquiet();fquit();fhush();fon=v;fed=null;if(v)
    n how many times from here, g true if it was the step before too. fck is the running clock (also while the song is played to you),
    none before the first key. Both ways of playing share it: waiting for the player, it stops at the step to press now until that is pressed. fgm: what was hit per step, fst: how well */
 let fT=[],fDu=[],fR=[],fA=[],fck=null,fga=0,fla=-1,flv=false,fpr=0,fmr=0,fhold=false,fst={ok:0,off:0,miss:0};
-const FWIN=220,FOK=90,fgm=new Map(),fgl=new Map(),fcur=new Float32Array(NK*3),fbn=Array(NK).fill('');
+const FWIN=220,FOK=90,fgm=new Map(),fgl=new Map(),fcur=new Float32Array(NK*3),fbn=Array(NK).fill('');let fwr=-1e9,fhd=[null,null];
 const ftimed=()=>!!IS.ftm,fspd=()=>fdemo?1:IS.fspd/100,fraw=()=>fck.s+(performance.now()-fck.p)*fspd(),fnow=()=>!fck?fT[fat]??0:ftimed()||fdemo?fraw():Math.min(fraw(),fT[fat]??1e12),fheld=()=>!fck||!ftimed()&&!fdemo&&fraw()>=fT[fat],fbeat=()=>60000/(fbig()?fD?.bpm??100:fsong.b);
 function ftimes(){const b=fbeat();if(fbig()){const k=b/(fD?.q??1);fT=fS.map(s=>s.t*k);fDu=fS.map(s=>Object.fromEntries(s.w.map(n=>[n,s.d[n]*k])))}
  else{let t=0;fA=fN.map(q=>{const a=t;t+=q.d*b;return a});fA.push(t);fT=fP.map(i=>fA[i]);fDu=fP.map((i,k)=>{let m=i+1,c=i+1;while(fN[m]?.hold)m++;while(c<fN.length&&!fN[c].ch)c++;return Object.fromEntries(fW[k].map(n=>[n,(fN[i].m!==null&&n===fN[i].m+fsh?fA[m]:fA[c])-fA[i]]))})}
- const nx=[-1,-1];fR=fW.map(()=>({}));for(let i=fW.length-1;i>=0;i--){const h=new Set();for(const n of fW[i]){const s=+(n>=60),j=nx[s],r=j>=0&&fW[j].includes(n)&&fT[j]-fT[i]<=4*b;h.add(s);fR[i][n]={n:r?fR[j][n].n+1:1,g:false};if(r)fR[j][n].g=true}for(const s of h)nx[s]=i}}
+ const nx=[-1,-1];fR=fW.map(()=>({}));for(let i=fW.length-1;i>=0;i--){const h=new Set();for(const n of fW[i]){const s=+(n>=60),j=nx[s],r=j>=0&&fW[j].includes(n)&&fT[j]-fT[i]<=2.01*b;h.add(s);fR[i][n]={n:r?fR[j][n].n+1:1,g:false};if(r)fR[j][n].g=true}for(const s of h)nx[s]=i}}
 const fzero=()=>{fbad=0;fst={ok:0,off:0,miss:0};fhold=false};
 function fend(){fck=null;fdone=true;if(fbig())fkeep();for(let i=0;i<5;i++)irip.push({x:1.5+i*3,y:2,t:-.12*i,h:.12+i*.17})}
 /* a key went down: 1 right, 2 wrong, 0 not following, or in time with the song but too early to count */
-function fhit(u){if(!fon||fdone||!fP.length)return 0;if(fdemo){if(fbig()){fquit();fmark()}else frestart()}const n=iMap()[u];flast=null;if(ftimed())return fhitt(u,n);if(!fW[fat].includes(n)){fbad++;fmark();return 2}
- if(!fgot.size)fnext(fW[fat].some(k=>k<60));fgot.add(n);flast=fX[fat]?.[n]??null;fgl.set(u,{t:performance.now(),d:fDu[fat][n]/fspd(),ok:true});if(fgot.size<fW[fat].length){idirty=true;return 1}fgot.clear();fck={p:performance.now(),s:fT[fat]};if(fbig()&&fat%8===7)fkeep();if(++fat===fP.length)fend();fmark();return 1}
+function fhit(u){if(!fon||fdone||!fP.length)return 0;if(fdemo){if(fbig()){fquit();fmark()}else frestart()}const n=iMap()[u];flast=null;if(ftimed())return fhitt(u,n);if(!fW[fat].includes(n)){fbad++;fwr=performance.now();fmark();return 2}
+ if(!fgot.size)fnext(fW[fat].some(k=>k<60));fgot.add(n);flast=fX[fat]?.[n]??null;fgl.set(u,performance.now());fkeep1(u,n,fat);if(fgot.size<fW[fat].length){idirty=true;return 1}fgot.clear();fck={p:performance.now(),s:fT[fat]};if(fbig()&&fat%8===7)fkeep();if(++fat===fP.length)fend();fmark();return 1}
 /* in time: the first right key starts the clock, after that the song goes on by itself */
-function fhitt(u,n){const p=performance.now();fpr=p;if(!fck){if(!fW[fat].includes(n)){fbad++;fmark();return 2}fck={p,s:fT[fat]};fhold=false;fmr=0;fmark()}
+function fhitt(u,n){const p=performance.now();fpr=p;if(!fck){if(!fW[fat].includes(n)){fbad++;fwr=performance.now();fmark();return 2}fck={p,s:fT[fat]};fhold=false;fmr=0;fmark()}
  const c=fnow(),r=fspd();let b=-1,bd=FWIN*r+1,soon=false;for(let i=fat;i<fP.length&&fT[i]-c<=700*r;i++)if(fW[i].includes(n)&&!fgm.get(i)?.has(n)){const d=Math.abs(fT[i]-c);if(d<bd){bd=d;b=i}soon=true}
- if(b<0){if(soon)return 0;fbad++;fmark();return 2}let g=fgm.get(b);if(!g){fgm.set(b,g=new Set());fnext(fW[b].some(k=>k<60))}g.add(n);flast=fX[b]?.[n]??null;const ok=bd<=FOK*r;fst[ok?'ok':'off']++;fgl.set(u,{t:p,d:fDu[b][n]/r,ok});ftick();return 1}
+ if(b<0){if(soon)return 0;fbad++;fwr=performance.now();fmark();return 2}let g=fgm.get(b);if(!g){fgm.set(b,g=new Set());fnext(fW[b].some(k=>k<60))}g.add(n);flast=fX[b]?.[n]??null;const ok=bd<=FOK*r;fst[ok?'ok':'off']++;fgl.set(u,p);fkeep1(u,n,b);ftick();return 1}
 /* move on past what is done or missed. Nobody playing: go back to where that began and wait */
 function ftick(){if(!fck||fdemo||!ftimed())return;const c=fnow(),r=fspd(),a=fat;while(fat<fP.length){const g=fgm.get(fat)?.size??0,w=fW[fat].length;if(g<w&&c<=fT[fat]+FWIN*r)break;fst.miss+=w-g;fmr=g?0:fmr+1;fgm.delete(fat);fat++;if(fbig()&&fat%8===0)fkeep()}
  if(fmr>=3&&performance.now()-fpr>Math.max(2500,4*fbeat()/r)){const k=Math.min(fmr,fat);for(let i=1;i<=k;i++)fst.miss-=fW[fat-i].length;fat-=k;fhush();fhold=true;fmr=0;fmark();return}
  if(fat===fP.length)fend();if(fat!==a)fmark()}
 /* ---- what the lights say ----
-   Every note is announced the same time ahead, in three equal steps of one flat colour each, so the moment can be counted to: dark blue, bright blue,
-   white, and at the moment itself orange. Dark and bright purple instead of blue when it is the same key again. The hands are told apart by their rows.
-   Between two presses of one key it goes dark for a moment, or the second would not be seen */
-const FCN=[1,.66,.14],FCP=[[0,.12,.52],[0,.72,1]],FCQ=[[.36,0,.5],[.85,.1,1]],FCW=[1,1,1],FCR=[.7,.1,.9],fmix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),fsc=(a,k)=>a.map(v=>v*k);
-function fgoal(u,t,i){if(!u)return[0,0,0];const n=iMap()[u],G=fgl.get(u),age=G?t-G.t:1e9,held=fheld(),run=!fdemo&&!held;if(n===undefined){if(u===0x2C&&run){const b=fbeat(),x=(fnow()%b+b)%b/b;return fsc([.3,.36,.46],Math.pow(1-x,2)*.9)}return[0,0,0]}
- const glow=!G?null:age<100?(G.ok?[.1,1,.35]:[.5,.8,.1]):age<G.d+350?fsc([.04,.36,.13],Math.min(1,(G.d+350-age)/350)):null;if(glow)flv=true;if(age<100)return glow;
- const col=s=>fR[s][n].n>1||fR[s][n].g?FCQ:FCP,mark=s=>{const k=fR[s][n].n;if(k>1)fbn[i]='×'+k};
- if(!held)flv=true;const c=fnow(),r=fspd(),T=IS.fld;
- if(fdemo)for(let s=Math.min(fat,fP.length-1),k=0;s>=0&&k<24;s--,k++)if(fK[s].includes(u)){const a=c-fT[s],d=Math.max(90,fDu[s][n]-Math.min(90,fDu[s][n]*.3));if(a>=0&&a<d)return fsc(FCN,a<120?1:Math.max(.5,1-(a-120)/900));break}
- for(let s=fat;s<fP.length;s++){const x=(fT[s]-c)/r;if(x>T&&x>0)break;if(!fK[s].includes(u)||fgm.get(s)?.has(n)||fdemo&&x<=0)continue;if(s===fat&&fgot.has(n))return[.04,.36,.13];mark(s);
-  if(x>0&&age<100+Math.min(110,(age+x)*.3))return[0,0,0];if(x<=0){if(!ftimed()&&age<180)return[0,0,0];if(!held||fR[s][n].n<2)return FCN;flv=true;return fmix(FCN,FCR,.75*(.5-.5*Math.cos(Math.max(0,t-fga-400)/1000*Math.PI*2)))}const p=3*(1-x/T),P=col(s);return p<2?P[p<1?0:1]:FCW}
- return glow??[0,0,0]}
+   Every note is announced the same time ahead: blue that grows evenly from very dim, then white for the last moment, always equally long, and
+   when it is due orange, or red if the same key comes again right after. Nothing blinks. A finger hides its own key, so what belongs to a
+   pressed key is shown elsewhere: how long to hold at the outer edge of that hand's side (green, going out from the top), and a wrong key by
+   the right one going dark for a moment. Between two presses of one key it is dark too, or the second would not be seen */
+const FCN=[1,.78,.08],FCM=[1,.05,.02],FCB=[0,.45,1],FCW=[1,1,1],FCG=[.08,.75,.26],FWH=250,FLONG=700,fsc=(a,k)=>a.map(v=>v*k),fblue=p=>fsc(FCB,.16+.84*Math.pow(p,1.2));
+/* the edge keys by LED: [side, place from the top] */
+const fedge=(()=>{const o={};for(let y=0;y<4;y++){const R=KEYS.map((k,i)=>[k.x,i,k.y]).filter(k=>k[2]===y).sort((a,b)=>a[0]-b[0]);if(R.length){o[R[0][1]]=[0,y];o[R.at(-1)[1]]=[1,y]}}return o})();
+/* a key held long: {u, s its start, e its end} in ms of the song, one for each hand */
+function fkeep1(u,n,s){const d=fDu[s][n],h=+(n>=60),o=fhd[h];if(d/fspd()<FLONG||o&&o.e>fT[s]+d)return;fhd[h]={u,s:fT[s],e:fT[s]+d}}
+function fbar(i){const e=fedge[i],h=e&&fhd[e[0]];if(!h||fdemo||!fck)return[0,0,0];const q=(h.e-fnow())/(h.e-h.s);if(q<=0){fhd[e[0]]=null;return[0,0,0]}const k=clamp(q*4-(3-e[1]));return k?fsc(FCG,.35+.65*k):[0,0,0]}
+function fgoal(u,t,i){const n=iMap()[u];if(!u||n===undefined)return fbar(i);const G=fgl.get(u),age=G?t-G:1e9,held=fheld();if(!held)flv=true;const c=fnow(),r=fspd(),T=IS.fld,wh=Math.min(FWH,T*.35),due=s=>fR[s][n].n>1?FCM:FCN;
+ if(fdemo)for(let s=Math.min(fat,fP.length-1),k=0;s>=0&&k<24;s--,k++)if(fK[s].includes(u)){const a=c-fT[s],d=Math.max(90,fDu[s][n]-Math.min(90,fDu[s][n]*.3));if(a>=0&&a<d)return fsc(due(s),a<120?1:Math.max(.5,1-(a-120)/900));break}
+ for(let s=fat;s<fP.length;s++){const x=(fT[s]-c)/r;if(x>T&&x>0)break;if(!fK[s].includes(u)||fgm.get(s)?.has(n)||fdemo&&x<=0)continue;if(s===fat&&fgot.has(n))return[.04,.36,.13];if(fR[s][n].n>1)fbn[i]='×'+fR[s][n].n;
+  if(s===fat&&t-fwr<180||age<(x>0?Math.min(170,(age+x)*.4):ftimed()?0:170)){flv=true;return[0,0,0]}return x<=0?due(s):x<=wh?FCW:fblue(1-(x-wh)/(T-wh))}
+ return[0,0,0]}
 /* colour of a key while following; undefined leaves the usual lights */
-function flight(u,t,i,dt){if(!fon||fdone||!fP.length){fbn[i]='';return}fbn[i]='';const g=fgoal(u,t,i),o=i*3,k=1-Math.exp(-dt/(g[0]>.95?.006:g[0]+g[1]+g[2]?.018:.022));let m=0;for(let j=0;j<3;j++){const v=fcur[o+j]+(g[j]-fcur[o+j])*k;m=Math.max(m,Math.abs(g[j]-v));fcur[o+j]=Math.abs(g[j]-v)<.006?g[j]:v}if(m>=.006)flv=true;return[fcur[o],fcur[o+1],fcur[o+2]]}
+function flight(u,t,i,dt){if(!fon||fdone||!fP.length){fbn[i]='';return}fbn[i]='';const g=fgoal(u,t,i),o=i*3,k=1-Math.exp(-dt/(g[0]>.95?.005:g[0]+g[1]+g[2]?.018:.022));let m=0;for(let j=0;j<3;j++){const v=fcur[o+j]+(g[j]-fcur[o+j])*k;m=Math.max(m,Math.abs(g[j]-v));fcur[o+j]=Math.abs(g[j]-v)<.006?g[j]:v}if(m>=.006)flv=true;return[fcur[o],fcur[o+1],fcur[o+2]]}
 function fframe(t){flv=false;if(!fon||!fP.length)return;ftick();const h=fheld()?fat:-1;if(h!==fla){fla=h;fga=t}}
 /* ---- whole pieces ---- */
 const FLOCK='v.1.bin';let fkey2=false;
@@ -703,7 +706,7 @@ function fdrawbig(){fo=Math.min(Math.floor(fat/FPG)*FPG,Math.max(0,fP.length-1))
 function fnext(ch){fring=fring.filter(r=>{if(ch||r.r||!IS.fch){r.v.off();return false}return true});while(fring.length>24)fring.shift().v.off()}
 const fvoice=P=>{const V=P.map(n=>ivoice(n+12*IS.oct,IS.snd));return{off(r){for(const v of V)v.off(r)}}};
 /* a right key let go while the song runs: it goes on sounding, as with the pedal */
-function fup(h){if(!h.f||!fon||!IS.fped)return false;fring.push({v:h.v,r:h.f===2});if(fdone){const R=fring;fring=[];setTimeout(()=>R.forEach(r=>r.v.off()),2500)}return true}
+function fup(h){for(const s of[0,1])if(fhd[s]?.u===ipos[h.i])fhd[s]=null;if(!h.f||!fon||!IS.fped)return false;fring.push({v:h.v,r:h.f===2});if(fdone){const R=fring;fring=[];setTimeout(()=>R.forEach(r=>r.v.off()),2500)}return true}
 async function flistenbig(){if(fdemo){fquit();fmark();return}await iset(true);await iget();if(!fon||!ion||fdemo||!fP.length||!fbig())return;if(fdone){fdone=false;fat=0;fzero()}fhush();fgot.clear();const D=fD,ms=60000/D.bpm/D.q,T=fdemo={t:0,v:null,c:[],from:fat},t0=fS[fat].t,E=[];
  D.p.forEach((p,i)=>{for(const a of notes3(p.x))if(a.t>=t0-2)E.push({...a,e:a.t+(i===D.mel||a.n>=60&&D.mel<0?a.d:Math.max(a.d,D.q))})});E.sort((a,b)=>a.t-b.t);let i=0,on=[];const w0=performance.now();fck={p:w0,s:fT[fat]};
  const go=()=>{if(fdemo!==T)return;const now=t0+(performance.now()-w0)/ms;on=on.filter(o=>{if(o.e<=now){o.v.off();return false}return true});let k=fat;while(i<E.length&&E[i].t<=now+1){const a=E[i++];on.push({e:a.e,v:ivoice(a.n+12*IS.oct,IS.snd)})}T.c=on.map(o=>o.v);while(k+1<fS.length&&fS[k+1].t<=now+1)k++;if(k!==fat){fat=k;fmark()}
@@ -730,7 +733,7 @@ function fmark(){if(fbig()&&fP.length&&(fat<fo||fat>=fo+FPG&&fo+2*FPG<fP.length|
  const c=C[now],b=$('ifsc');if(c){const y=c.offsetTop-b.offsetTop;if(y<b.scrollTop||y+c.offsetHeight>b.scrollTop+b.clientHeight)b.scrollTop=Math.max(0,y-c.offsetHeight)}
  $('ifct').textContent=fP.length?(fdone?fP.length:fat)+'／'+fP.length:'';$('ifgo').textContent=fdemo?'停止示範':'聽一遍';$('ifre').textContent=fdone?'再彈一次':'從頭開始';$('ifre').disabled=!fat&&!fbad||!!fdemo;$('ifgo').disabled=!fP.length;
  $('ifbar').hidden=!fbig()||!fP.length;if(fbig()&&fP.length){const a=fS[0].b,z=fS.at(-1).b;fbr.querySelector('input').max=z-a+1;fbr.val((fS[Math.min(fat,fS.length-1)].b)-a+1)}
- const s=fbig()&&fsayd?fsayd:!fP.length?'這首的音域超過這把鍵盤，沒辦法跟著燈彈。':fdemo?'示範中，按任何一個琴鍵就換你彈。'+(fbig()?'示範是完整的原曲。':''):fdone?'彈完了！'+(ftimed()?`準 ${fst.ok} 個，偏早或偏晚 ${fst.off} 個，漏掉 ${fst.miss} 個`+(fbad?`，按錯 ${fbad} 次。`:'。'):fbad?`中間按錯 ${fbad} 次。`:'一次都沒按錯。')+'現在可以隨手彈，按 Backspace 再彈一次。':fhold?'停在這裡等你，按最亮的那顆就接著走。':ftimed()?fck?'':'按最亮的那顆，曲子就從這裡開始走。'+(fsh?'為了放得進鍵盤，這首移了調。':''):fat?'':(fbig()&&IS.fch?'亮著的幾顆一起按，一顆一顆按也算。':fchs()?'最亮的幾顆一起按，左手和弦、右手旋律。一顆一顆按也算。':'按最亮的那顆鍵就開始，接下來的會照曲子的時間慢慢亮起來。')+(fsh?'為了放得進鍵盤，這首移了調。':'');if($('ifst').textContent!==s)$('ifst').textContent=s;idirty=true}
+ const s=fbig()&&fsayd?fsayd:!fP.length?'這首的音域超過這把鍵盤，沒辦法跟著燈彈。':fdemo?'示範中，按任何一個琴鍵就換你彈。'+(fbig()?'示範是完整的原曲。':''):fdone?'彈完了！'+(ftimed()?`準 ${fst.ok} 個，偏早或偏晚 ${fst.off} 個，漏掉 ${fst.miss} 個`+(fbad?`，按錯 ${fbad} 次。`:'。'):fbad?`中間按錯 ${fbad} 次。`:'一次都沒按錯。')+'現在可以隨手彈，按 Backspace 再彈一次。':fhold?'停在這裡等你，按最亮的那顆就接著走。':ftimed()?fck?'':'按最亮的那顆，曲子就從這裡開始走。'+(fsh?'為了放得進鍵盤，這首移了調。':''):fat?'':(fbig()&&IS.fch?'亮著的幾顆一起按，一顆一顆按也算。':fchs()?'最亮的幾顆一起按，左手和弦、右手旋律。一顆一顆按也算。':'按最亮的那顆鍵就開始，接下來的會照曲子的時間從暗藍慢慢變亮。')+(fsh?'為了放得進鍵盤，這首移了調。':'');if($('ifst').textContent!==s)$('ifst').textContent=s;idirty=true}
 function fshow(){for(const b of $('ifm').children)b.setAttribute('aria-pressed',(b.dataset.fm==='1')===fon);$('ifb').hidden=$('ifv').hidden=!fon;if(!fon)return;$('imapp').hidden=true;$('ifv').querySelector('b').textContent=fsong.t;
  $('ifg').replaceChildren(...FGRP.map(([k,n])=>el('button',{'data-fg':k,ariaPressed:k===fshowg,onclick:e=>{fshowg=k;flibget();fshow()}},n)));
  const L=fsongs().filter(q=>fgrp(q)===fshowg);$('ifs').replaceChildren(...L.map(q=>el('button',{'data-fs':q.id,ariaPressed:q.id===fsong.id,onclick:e=>{e.currentTarget.blur();fpick(q.id);iset(true)}},q.t,el('small',{textContent:q.d}))));
@@ -828,7 +831,7 @@ function ivoice(m,k){const q=typeof m==='string'&&dtone(m);if(q)return ivoice(q[
  const v={off(r=rel){const n=c.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.setTargetAtTime(0,n,r);for(const s of src)try{s.stop(n+r*8)}catch{}}};src[0].onended=()=>g.disconnect();if(k==='drums'&&/(^|\.)(hho|tri)$/.test(m))iopen=v;return v}
 /* ---- keys ---- */
 const inote=u=>{const m=iMap()[u];return typeof m==='number'?m+12*IS.oct:m};
-function idown(u,id){if(iheld.has(id))return;const m=inote(u);if(m===undefined)return;const f=fhit(u),v=f===1&&flast?fvoice(flast):ivoice(m,IS.snd),i=ipos.indexOf(u);iheld.set(id,{v,i,d:isd(m),f:f===1?iMap()[u]<60?1:2:0});if(i>=0){ilv[i]=1;ihu[i]=f?f===1?.36:0:ihue(m);if(IS.rip)irip.push({x:L[i].x,y:L[i].r,t:0,h:ihu[i]});if(irip.length>12)irip.shift()}iframe(true)}
+function idown(u,id){if(iheld.has(id))return;const m=inote(u);if(m===undefined)return;const f=fhit(u),v=f===1&&flast?fvoice(flast):ivoice(m,IS.snd),i=ipos.indexOf(u);iheld.set(id,{v,i,d:isd(m),f:f===1?iMap()[u]<60?1:2:0});if(i>=0&&f!==2){ilv[i]=1;ihu[i]=f?.36:ihue(m);if(IS.rip)irip.push({x:L[i].x,y:L[i].r,t:0,h:ihu[i]});if(irip.length>12)irip.shift()}iframe(true)}
 function iup(id){const h=iheld.get(id);if(!h)return;iheld.delete(id);if(!h.d&&!fup(h)){if(iped)isus.add(h.v);else h.v.off()}idirty=true}
 function iped1(v){if(iped===v)return;iped=v;if(!v){for(const q of isus)q.off();isus.clear()}iframe(true)}
 function iquiet(){for(const id of[...iheld.keys()])iup(id);fhush();iped1(false)}
@@ -837,10 +840,10 @@ const ihue=dhue,ipd=()=>(!iDrum()||!ied&&KT[IS.kit].p)&&iMap()[0x2C]===undefined
 function ikey(e,dn){if(!ion||e.target.matches?.('input[type=text],textarea'))return;const u=ECODE[e.code],sl=e.target.matches?.('input');if(dn&&(e.ctrlKey||e.altKey||e.metaKey))return;
  if(dn&&e.code==='Enter'&&performance.now()-ishf<300){e.preventDefault();return}if(e.code==='Escape'){if(dn)iset(false);return}if(fon&&e.code==='Backspace'){e.preventDefault();if(dn&&!e.repeat)frestart();return}if(ied&&dn&&!e.repeat&&UPAD.has(u)&&ipos.includes(u))ipad(u);if(ied&&UPAD.has(u)&&iMap()[u]===undefined){e.preventDefault();return}const oc=!iDrum()&&(u===0xE1||u===0x51&&!sl?-1:u===0xE5||u===0x52&&!sl?1:0),pd=u===0x2C&&ipd();if(!oc&&!pd&&iMap()[u]===undefined)return;e.preventDefault();e.stopPropagation();if(e.repeat)return;if(u===0xE5||u===0xE1)ishf=performance.now();if(oc){if(dn)ioct(oc)}else if(pd)iped1(dn);else if(dn)idown(u,'k'+u);else iup('k'+u)}
 /* ---- lights ---- */
-function iframe(now){const t=performance.now(),dt=Math.min(.1,(t-ilast)/1000);ilast=t;const FGR=Math.fround(.36),M=iMap(),dr=iDrum(),down=new Set([...iheld.values()].map(h=>h.i));for(const r of irip)r.t+=dt;irip=irip.filter(r=>r.t<.7);let live=irip.length>0||!!fdemo;fframe(t);
+function iframe(now){const t=performance.now(),dt=Math.min(.1,(t-ilast)/1000);ilast=t;const M=iMap(),dr=iDrum(),down=new Set([...iheld.values()].map(h=>h.i));for(const r of irip)r.t+=dt;irip=irip.filter(r=>r.t<.7);let live=irip.length>0||!!fdemo;fframe(t);
  for(let i=0;i<NK;i++){const u=ipos[i],m=M[u];let c=[0,0,0];const fl=flight(u,t,i,dt);if(fl)c=fl;else if(ied&&u&&u===isel)c=[.9,.9,.9];else if(m!==undefined){const n=dtone(m)?.[1]??m;c=isd(m)?hsv(DH[m],.9,.3):BLK(n)&&(dr||M===IM.piano)?[.26,.08,.38]:n%12===0?[.42,.29,.09]:[.2,.21,.26]}else if(u===0x2C&&ipd())c=iped?[.3,.6,.9]:[.1,.16,.24];else if(!dr&&(u===0xE1||u===0xE5)&&Math.abs(IS.oct+(u===0xE1?-1:1))<2)c=[.08,.2,.16];
   if(!down.has(i)||isd(m))ilv[i]*=Math.exp(-dt*(isd(m)?6:fl?7:iped?1.2:4));if(ilv[i]<.01)ilv[i]=0;else live=true;
-  if(ilv[i]&&!(fl&&ihu[i]===FGR)){const h=hsv(ihu[i],.85,1),q=ilv[i];c=c.map((v,j)=>v*(1-q)+h[j]*q)}
+  if(ilv[i]&&!fl){const h=hsv(ihu[i],.85,1),q=ilv[i];c=c.map((v,j)=>v*(1-q)+h[j]*q)}
   for(const r of irip){const d=Math.hypot(L[i].x-r.x,(L[i].r-r.y)*1.1),q=Math.exp(-Math.pow((d-r.t*15)*1.1,2))*(1-r.t/.7)*.6*(r.t>.03);if(q>.02){const h=hsv(r.h,.85,1);c=c.map((v,j)=>Math.max(v,h[j]*q))}}
   for(let j=0;j<3;j++)ib[i*3+j]=clamp(c[j])}
  /* underglow of its own: only glows below the notes being played */
@@ -861,7 +864,7 @@ function idraw(){const M=iMap(),dr=iDrum();$('kb4').replaceChildren(...KEYS.map(
 function ishow(){if(!F.inst)return;for(const b of $('isnd').children)b.setAttribute('aria-pressed',b.dataset.is===(iDrum()&&(icv||KT[IS.kit].c)==='my'?'mix':IS.snd));for(const b of $('imap').children)b.setAttribute('aria-pressed',b.dataset.im===IS.map);$('imapp').hidden=iDrum();$('ikitp').hidden=!iDrum();if(iDrum())ikit();$('iedp').hidden=!ied||!iDrum();$('igo').textContent=ion?'停止彈奏':'開始彈奏';$('igo').classList.toggle('pri',!ion);
  $('ist').textContent=ineed().some(n=>iload[n])?'正在準備錄音，先用簡單的合成音色代替。':ineed().some(n=>ierr.has(n))?'錄音下載不了，現在用簡單的合成音色代替。連上網路後再選一次這個音色。':ion?(iDrum()&&KT[IS.kit].c!=='my'?'可以開始打了。':'可以開始彈了。')+'按 Esc 停止。':'已停止，鍵盤照常打字。';
  $('iocv').textContent=['低八度','原本音域','高八度'][IS.oct+1];$('iocd').disabled=IS.oct<0;$('iocu').disabled=IS.oct>0;$('iocp').hidden=iDrum();
- $('ihow').textContent=iDrum()?(ied?'點一顆鍵，或直接按鍵盤，再從下面挑聲音放上去。也可以一次放滿一整區。':KT[IS.kit].c==='my'?'這是你自己排的組合。'+(ipd()?'空白鍵按住是延音。':''):KT[IS.kit].one?'每顆鍵都是不同的聲音，空白鍵和 A 相同。':'相鄰兩顆鍵是同一種聲音，左右手輪流按可以打得很快。空白鍵和 A 相同。'):(iMap()===IM.piano?'Z 排是低音白鍵，A 排是低音黑鍵；Q 排是高音白鍵，數字排是高音黑鍵。':'只有 Do、Re、Mi、Sol、La，怎麼按都和諧。每一排由左往右越來越高，上面一排比下面高。')+'空白鍵按住是延音，左右 Shift 換八度，上下方向鍵也可以。';if(fon){const S=(c,t)=>el('span',{className:'lg'},el('i',{style:`background:rgb(${c.map(v=>Math.round(28+227*v))})`}),t);$('ihow').replaceChildren(...(IS.fld?[S(FCP[0],'預告'),S(FCP[1],'近了'),S(FCW,'準備')]:[]),S(FCN,'按！'),...(IS.fld?[S(FCQ[0],''),S(FCQ[1],'同一顆要連按')]:[]),S([.04,.7,.25],'按對了，亮到這個音結束'),el('br'),(IS.ftm?'每個音都提早一樣的時間預告，深藍、亮藍、白三段一樣長，像倒數三、二、一，變橘色就按。曲子照拍子走，按下第一顆就開始，空白鍵跟著拍子閃。沒按到的會過去，停手一陣子會停下來等你。':'每個音都提早一樣的時間預告，深藍、亮藍、白三段一樣長，像倒數三、二、一，變橘色就按。到了該按的時候會停下來等你，按對才繼續；提早按對也算。按錯閃紅。')+'空白鍵按住是延音，Backspace 從頭開始。')};fshow()}
+ $('ihow').textContent=iDrum()?(ied?'點一顆鍵，或直接按鍵盤，再從下面挑聲音放上去。也可以一次放滿一整區。':KT[IS.kit].c==='my'?'這是你自己排的組合。'+(ipd()?'空白鍵按住是延音。':''):KT[IS.kit].one?'每顆鍵都是不同的聲音，空白鍵和 A 相同。':'相鄰兩顆鍵是同一種聲音，左右手輪流按可以打得很快。空白鍵和 A 相同。'):(iMap()===IM.piano?'Z 排是低音白鍵，A 排是低音黑鍵；Q 排是高音白鍵，數字排是高音黑鍵。':'只有 Do、Re、Mi、Sol、La，怎麼按都和諧。每一排由左往右越來越高，上面一排比下面高。')+'空白鍵按住是延音，左右 Shift 換八度，上下方向鍵也可以。';if(fon){const S=(c,t)=>el('span',{className:'lg'},el('i',{style:`background:rgb(${c.map(v=>Math.round(28+227*v))})`}),t);$('ihow').replaceChildren(...(IS.fld?[S(fblue(.1),''),S(fblue(.5),''),S(fblue(1),'快到了'),S(FCW,'準備')]:[]),S(FCN,'按'),S(FCM,'按，而且同一顆馬上還要再按'),S(FCG,'長音還要按多久'),el('br'),'藍色越亮越接近，變白就準備，變橘或變紅就按。長音按住時，那隻手那一側最邊邊的四顆會亮綠色，從上往下熄掉，全熄就可以放。按錯時，該按的那顆會暗一下。'+(IS.ftm?'曲子照拍子走，按下第一顆就開始。沒按到的會過去，停手一陣子會停下來等你。':'到了該按的時候會停下來等你，按對才繼續；提早按對也算。')+'空白鍵按住是延音，Backspace 從頭開始。')};fshow()}
 const ipick=(k,v)=>{iquiet();if(k!=='kit'||v!==ied)ied=null;icv='';iopen=null;IS[k]=v;ikeep();if(fon&&iDrum())fset(false);if(fdemo)fquit();ikeys();iget();ilv.fill(0);ishow();iframe(true)};
 let ilastd='jazz';const ilast5={[KT[IS.kit].c]:IS.kit};
 /* ---- choosing a kit, and putting one together ---- */
